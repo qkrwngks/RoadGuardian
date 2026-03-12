@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoadGuardian — 로드킬 2차 사고 예방 네비게이션</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- 상단 헤더 -->
+    <header class="header">
+      <div class="header-inner">
+        <h1 class="logo">
+          <span class="logo-icon">🦅</span>
+          <span class="logo-text">RoadGuardian</span>
+        </h1>
+        <p class="tagline">도로 위의 두 번째 비극을 막다</p>
+        <nav class="nav">
+          <button type="button" class="nav-btn active" data-view="map">내비게이션</button>
+          <button type="button" class="nav-btn" data-view="report">로드킬 신고</button>
+          <button type="button" class="nav-btn" data-view="about">소개</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- 경고 배너 (1차 사고 예방: 동물 침입 감지 시) -->
+    <aside id="warning-banner" class="warning-banner hidden" aria-hidden="true">
+      <span class="warning-icon">⚠</span>
+      <div class="warning-content">
+        <strong>전방 도로 위 동물 감지</strong>
+        <span class="warning-detail">CCTV AI가 전방 2km 구간에서 야생동물 침입을 감지했습니다. 서행해 주세요.</span>
+      </div>
+      <button type="button" class="warning-dismiss" aria-label="경고 닫기">×</button>
+    </aside>
+
+    <!-- 메인: 지도 뷰 -->
+    <main id="view-map" class="view view-active">
+      <div class="map-container">
+        <div id="map" class="map"></div>
+        <div class="map-overlay-top">
+          <div class="search-bar">
+            <input type="text" placeholder="목적지 검색" class="search-input" />
+            <button type="button" class="btn btn-primary">검색</button>
+          </div>
+        </div>
+        <div class="map-overlay-bottom">
+          <div class="status-card">
+            <span class="status-label">현재 위치</span>
+            <span class="status-value" id="current-location">GPS 연동 대기 중</span>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><i class="pin pin-carcass"></i> 로드킬 신고 위치</span>
+            <span class="legend-item"><i class="pin pin-warning"></i> 동물 침입 경고</span>
+          </div>
+        </div>
+        <button type="button" class="fab fab-report" id="btn-report-fab" title="로드킬 신고">
+          <span class="fab-icon">+</span>
+          <span class="fab-label">신고</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- 뷰: 로드킬 신고 폼 (2차 사고 예방) -->
+    <main id="view-report" class="view">
+      <div class="report-container">
+        <h2 class="report-title">로드킬 신고 (2차 사고 예방)</h2>
+        <p class="report-desc">도로 위 동물 사체 위치를 신고해 주시면, 인근 CCTV 분석과 함께 공무원 신속 출동로 이어집니다.</p>
+        <form id="report-form" class="report-form">
+          <div class="form-group">
+            <label for="report-location">위치 (자동 수집 또는 직접 입력)</label>
+            <div class="input-row">
+              <input type="text" id="report-location" placeholder="현재 위치 사용" readonly />
+              <button type="button" class="btn btn-secondary" id="btn-use-current-location">현재 위치 사용</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="report-species">종류 (선택)</label>
+            <select id="report-species">
+              <option value="">선택 안 함</option>
+              <option value="mammal">포유류 (고라니, 너구리 등)</option>
+              <option value="bird">조류 (맹금류 등)</option>
+              <option value="reptile">파충류</option>
+              <option value="unknown">확인 불가</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="report-notes">추가 설명 (선택)</label>
+            <textarea id="report-notes" rows="3" placeholder="차선, 도로 가장자리 등 위치 설명"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">신고 접수</button>
+        </form>
+        <p class="report-note">※ 신고 후 인근 ITS CCTV 영상이 AI로 분석되어 위치가 정확히 특정됩니다.</p>
+      </div>
+    </main>
+
+    <!-- 뷰: 소개 -->
+    <main id="view-about" class="view">
+      <div class="about-container">
+        <h2 class="about-title">RoadGuardian 소개</h2>
+        <p class="about-lead">로드킬 2차 사고 예방 스마트 내비게이션 시스템</p>
+        <section class="about-section">
+          <h3>【2차 사고 예방】</h3>
+          <p>운전자 신고 + 도로 CCTV AI 분석으로 사체 위치를 정확히 특정 → 공무원 신속 출동</p>
+        </section>
+        <section class="about-section">
+          <h3>【1차 사고 예방】</h3>
+          <p>CCTV 실시간 AI 감지로 도로 위 동물 침입을 사전 감지 → 접근 차량에 즉시 경고</p>
+        </section>
+        <p class="about-footer">과학기술정보통신부 장관상 출품작 2025</p>
+      </div>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="footer">
+      <span>RoadGuardian</span>
+      <span>·</span>
+      <span>ITS CCTV API · Firebase · YOLOv8 연동 예정</span>
+    </footer>
+  </div>
+
+  
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
